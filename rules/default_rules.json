@@ -1,0 +1,115 @@
+{
+  "version": "2.0",
+  "dimensions": [
+    {
+      "id": "job_title",
+      "name": "岗位匹配",
+      "weight": 0.28,
+      "max_score": 28,
+      "enabled": true,
+      "params": {
+        "expect_work_func": 28,
+        "recent_func_type": 24,
+        "work_func": 18,
+        "missing": 14
+      }
+    },
+    {
+      "id": "work_experience",
+      "name": "工作经验",
+      "weight": 0.28,
+      "max_score": 28,
+      "enabled": true,
+      "params": {
+        "time_weights": [1.0, 0.8, 0.6, 0.4, 0.2],
+        "position_max": 12,
+        "industry_max": 8,
+        "max_works": 5
+      }
+    },
+    {
+      "id": "hard_skills",
+      "name": "硬技能",
+      "weight": 0.20,
+      "max_score": 20,
+      "enabled": true,
+      "params": {
+        "jaccard_weight": 20,
+        "bonus_scores": {"电工证": 3, "消防/监控": 2}
+      }
+    },
+    {
+      "id": "degree",
+      "name": "学历",
+      "weight": 0.10,
+      "max_score": 10,
+      "enabled": true,
+      "params": {
+        "degree_levels": {"初中": 1, "高中": 2, "中技/中专": 3, "大专": 4, "本科": 5, "硕士": 6, "博士": 7}
+      }
+    },
+    {
+      "id": "salary",
+      "name": "期望薪资",
+      "weight": 0.06,
+      "max_score": 6,
+      "enabled": true,
+      "params": {
+        "perfect_ratio": 1.0,
+        "acceptable_ratio": 0.85,
+        "default": 4
+      }
+    },
+    {
+      "id": "location",
+      "name": "地域匹配",
+      "weight": 0.05,
+      "max_score": 5,
+      "enabled": true,
+      "params": {
+        "exact": 5,
+        "current_location": 4,
+        "same_province": 2,
+        "missing": 5
+      }
+    },
+    {
+      "id": "age",
+      "name": "年龄",
+      "weight": 0.03,
+      "max_score": 3,
+      "enabled": true,
+      "params": {
+        "perfect_range": 3,
+        "slightly_over": 2,
+        "acceptable_range": 10
+      }
+    }
+  ],
+  "grades": {
+    "S": {"min": 85, "max": 100, "description": "优秀匹配，强烈推荐", "color": "#00C853"},
+    "A": {"min": 70, "max": 84.9, "description": "良好匹配，推荐面试", "color": "#64DD17"},
+    "B": {"min": 55, "max": 69.9, "description": "基本匹配，可考虑", "color": "#FFD600"},
+    "C": {"min": 40, "max": 54.9, "description": "匹配度一般，需要权衡", "color": "#FF9100"},
+    "D": {"min": 0, "max": 39.9, "description": "不匹配，不推荐", "color": "#00C853"}
+  },
+  "ai_config": {
+    "enabled": false,
+    "provider": "deepseek",
+    "api_base": "https://api.siliconflow.cn/v1",
+    "model": "deepseek-ai/DeepSeek-V3.2",
+    "api_key": "",
+    "temperature": 0.3,
+    "max_tokens": 1000,
+    "batch_size": 5,
+    "timeout": 240,
+    "max_retries": 3,
+    "cache_enabled": false,
+    "mock_mode": false,
+    "prompts": {
+      "job_title": "",
+      "work_experience": "",
+      "hard_skills": ""
+    }
+  }
+}

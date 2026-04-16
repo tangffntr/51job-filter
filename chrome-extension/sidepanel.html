@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JobFilter - 51job简历助手</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="header-left">
+        <img src="icons/icon128.png" alt="Logo" class="logo">
+        <div>
+          <h1>JobFilter</h1>
+          <span class="subtitle">51job简历助手</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <span id="connectionStatus" class="status-dot disconnected" title="后端连接状态"></span>
+      </div>
+    </header>
+
+    <section class="section section-backend">
+      <div class="form-row">
+        <label for="backendUrl">后端地址</label>
+        <input type="text" id="backendUrl" placeholder="http://localhost:8000" class="input-sm">
+        <button id="saveBackendBtn" class="btn btn-sm">保存</button>
+      </div>
+    </section>
+
+    <section class="section section-auth">
+      <div id="loginForm">
+        <div class="form-row">
+          <input type="text" id="username" placeholder="用户名" class="input-full">
+        </div>
+        <div class="form-row">
+          <input type="password" id="password" placeholder="密码" class="input-full">
+        </div>
+        <div class="form-row">
+          <button id="loginBtn" class="btn btn-primary btn-full">登录</button>
+        </div>
+      </div>
+      <div id="userInfo" class="hidden">
+        <div class="user-row">
+          <span class="user-name" id="displayName"></span>
+          <button id="logoutBtn" class="btn btn-sm btn-outline">退出</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-jobs">
+      <h2 class="section-title">岗位管理</h2>
+      <div class="form-row">
+        <button id="fetchJobsBtn" class="btn btn-outline btn-full">从当前页面采集岗位</button>
+      </div>
+      <div class="form-row">
+        <button id="addJobBtn" class="btn btn-sm btn-outline">手动添加</button>
+        <button id="refreshJobsBtn" class="btn btn-sm btn-outline">刷新列表</button>
+      </div>
+      <div id="jobList" class="job-list">
+        <div class="job-list-empty">暂无岗位，请先采集或添加</div>
+      </div>
+    </section>
+
+    <section class="section section-collection">
+      <h2 class="section-title">采集控制</h2>
+      <div class="form-row">
+        <label for="jobSelect">选择岗位</label>
+        <select id="jobSelect" class="input-full">
+          <option value="">-- 选择岗位 --</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="sourceType">数据来源</label>
+        <select id="sourceType" class="input-full">
+          <option value="recommend">推荐简历</option>
+          <option value="search">搜索简历</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <button id="startCollectBtn" class="btn btn-primary btn-full">开始采集简历</button>
+      </div>
+    </section>
+
+    <section class="section section-status">
+      <h2 class="section-title">运行状态</h2>
+      <div class="status-grid">
+        <div class="status-item">
+          <span class="status-label">采集状态</span>
+          <span id="collectStatus" class="status-value stopped">已停止</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">当前岗位</span>
+          <span id="currentJob" class="status-value text-sm">未选择</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">已采集</span>
+          <span id="collectedCount" class="status-value count">0</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">已发送</span>
+          <span id="sentCount" class="status-value count">0</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">缓冲区</span>
+          <span id="bufferCount" class="status-value count">0</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">错误数</span>
+          <span id="errorCount" class="status-value count error">0</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-today">
+      <h2 class="section-title">今日统计</h2>
+      <div class="today-grid">
+        <div class="today-item">
+          <span class="today-value" id="todayCollected">0</span>
+          <span class="today-label">采集简历</span>
+        </div>
+        <div class="today-item">
+          <span class="today-value" id="todaySent">0</span>
+          <span class="today-label">发送简历</span>
+        </div>
+        <div class="today-item">
+          <span class="today-value" id="todayGreetings">0</span>
+          <span class="today-label">打招呼</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-greeting">
+      <h2 class="section-title">自动打招呼</h2>
+      <div id="greetingIdle">
+        <div class="status-item" style="margin-bottom: 8px;">
+          <span class="status-label">待招呼队列</span>
+          <span id="greetingPendingCount" class="status-value count">-</span>
+        </div>
+        <div class="form-row">
+          <button id="startGreetingBtn" class="btn btn-primary btn-full">开始打招呼</button>
+        </div>
+      </div>
+      <div id="greetingProgress" class="hidden">
+        <div class="progress-bar">
+          <div id="greetingProgressBar" class="progress-fill" style="width: 0%"></div>
+        </div>
+        <div class="greeting-stats">
+          <span>进度: <strong id="greetingDone">0</strong>/<strong id="greetingTotal">0</strong></span>
+          <span>成功: <strong id="greetingSuccess">0</strong></span>
+          <span>失败: <strong id="greetingFailed">0</strong></span>
+        </div>
+        <div class="form-row">
+          <button id="stopGreetingBtn" class="btn btn-outline btn-full">停止</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <a href="http://localhost:8000" target="_blank" id="dashboardLink" class="link">打开Web控制台</a>
+      <span class="version">v1.0.0</span>
+    </footer>
+  </div>
+  <script src="sidepanel.js"></script>
+</body>
+</html>
