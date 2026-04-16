@@ -56,6 +56,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { http } from '../lib/http'
+import { useAuth } from '../composables/useAuth'
 
 const router = useRouter()
 const username = ref('')
@@ -66,16 +67,23 @@ const error = ref('')
 async function handleLogin() {
   loading.value = true
   error.value = ''
-
   try {
-    const data = await http.post<{ code: number; message: string; data: { username: string } }>('/api/auth/login', {
+    const data = await http.post<any>('/api/auth/login', {
       username: username.value,
       password: password.value,
     })
+    const result = data.data || data
+    localStorage.setItem('token', result.token)
+    localStorage.setItem('username', result.user.username)
 
-    localStorage.setItem('token', 'authenticated')
-    localStorage.setItem('username', data.data.username)
-    router.push('/dashboard')
+    const { setUser } = useAuth()
+    setUser(result.user)
+
+    if (result.user.must_change_password) {
+      router.push('/change-password')
+    } else {
+      router.push('/dashboard')
+    }
   } catch (e: any) {
     error.value = e.message || '登录失败，请检查用户名和密码'
   } finally {

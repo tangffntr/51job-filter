@@ -147,3 +147,32 @@ def create_db_engine(db_url="sqlite:///./data/jobfilter.db"):
 
 def get_session_factory(engine):
     return sessionmaker(bind=engine, autocommit=False, autoflush=False)
+
+
+from src.infrastructure.config import settings as _cfg
+
+_engine_pool: dict = {}
+
+
+def get_user_engine(user_id: int):
+    if user_id not in _engine_pool:
+        db_path = Path(_cfg.data_dir) / f"user_{user_id}.db"
+        db_path.parent.mkdir(parents=True, exist_ok=True)
+        engine = create_engine(
+            f"sqlite:///{db_path}",
+            connect_args={"check_same_thread": False},
+        )
+        _engine_pool[user_id] = engine
+    return _engine_pool[user_id]
+
+
+def init_business_db(engine):
+    Base.metadata.create_all(engine)
+    from sqlalchemy.orm import Session as SaSession
+    session = sessionmaker(bind=engine)()
+    try:
+        from src.services.settings_service import SettingsService
+        svc = SettingsService(session)
+        svc.init_defaults()
+    finally:
+        session.close()

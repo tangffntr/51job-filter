@@ -1,0 +1,13 @@
+venv/
+node_modules/
+data/
+.git/
+.opencode/
+*.db
+__pycache__/
+*.pyc
+.env
+docs/
+*.log
+*.txt
+rules/

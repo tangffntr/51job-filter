@@ -311,7 +311,17 @@ async function runGreetingLoop() {
 
   while (state.greeting.running) {
     try {
-      var pendingRes = await fetch(baseUrl + '/api/greeting-queue/pending?limit=5');
+      var tokenResult = await new Promise(function (resolve) {
+        chrome.storage.local.get(['authToken'], function (r) { resolve(r); });
+      });
+      var authHeaders = { 'Content-Type': 'application/json' };
+      if (tokenResult.authToken) {
+        authHeaders['Authorization'] = 'Bearer ' + tokenResult.authToken;
+      }
+
+      var pendingRes = await fetch(baseUrl + '/api/greeting-queue/pending?limit=5', {
+        headers: authHeaders
+      });
       var pendingData = await pendingRes.json();
       var items = pendingData.data || [];
 
@@ -362,7 +372,7 @@ async function runGreetingLoop() {
 
           await fetch(baseUrl + '/api/greeting-queue/report', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: authHeaders,
             body: JSON.stringify({ id: item.id, success: result.success, error_msg: result.error_msg || '' })
           });
 
@@ -376,7 +386,7 @@ async function runGreetingLoop() {
           try {
             await fetch(baseUrl + '/api/greeting-queue/report', {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: authHeaders,
               body: JSON.stringify({ id: item.id, success: false, error_msg: String(e) })
             });
           } catch (_) {}

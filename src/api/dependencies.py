@@ -1,9 +1,8 @@
 from typing import Generator
-from fastapi import Depends
+from fastapi import Depends, Request
 from sqlalchemy.orm import Session
 
-from src.infrastructure.database import create_db_engine, get_session_factory
-from src.infrastructure.config import settings
+from src.infrastructure.database import get_user_engine, get_session_factory
 from src.services.scoring_service import score_resume, check_mandatory_filters
 from src.services.resume_service import ResumeService
 from src.services.job_service import JobService
@@ -13,26 +12,13 @@ from src.services.dashboard_service import DashboardService
 from src.services.export_service import export_resumes_to_excel, export_greetings_to_excel
 from src.services.greeting_queue_service import GreetingQueueService
 
-_engine = None
-_SessionFactory = None
 
-
-def get_engine():
-    global _engine
-    if _engine is None:
-        _engine = create_db_engine(settings.db_url)
-    return _engine
-
-
-def get_session_factory_instance():
-    global _SessionFactory
-    if _SessionFactory is None:
-        _SessionFactory = get_session_factory(get_engine())
-    return _SessionFactory
-
-
-def get_db() -> Generator[Session, None, None]:
-    factory = get_session_factory_instance()
+def get_db(request: Request) -> Generator[Session, None, None]:
+    user_id = getattr(request.state, "user_id", None)
+    if not user_id:
+        raise ValueError("No user_id in request state")
+    engine = get_user_engine(user_id)
+    factory = get_session_factory(engine)
     session = factory()
     try:
         yield session

@@ -1,5 +1,5 @@
 <template>
-  <router-view v-if="$route.name === 'login'" />
+  <router-view v-if="$route.name === 'login' || $route.name === 'change-password'" />
   <div v-else class="min-h-screen bg-gray-100">
     <Header @toggle-sidebar="sidebarOpen = !sidebarOpen" />
     <Sidebar :sidebar-open="sidebarOpen" />

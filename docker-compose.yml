@@ -1,0 +1,13 @@
+services:
+  jobfilter:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - SECRET_KEY=please-change-this-to-a-random-string
+      - WEB_USERNAME=admin
+      - WEB_PASSWORD=admin123
+      - SERVER_PORT=8000
+    restart: unless-stopped

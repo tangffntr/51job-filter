@@ -12,6 +12,7 @@
       <h1 class="text-lg font-semibold text-gray-800">职位筛选管理系统</h1>
     </div>
     <div class="flex items-center gap-4">
+      <router-link v-if="isAdmin" to="/admin/users" class="text-sm text-primary-600 hover:text-primary-700 transition-colors mr-3">用户管理</router-link>
       <span class="text-sm text-gray-500">{{ username }}</span>
       <button
         @click="handleLogout"
@@ -26,18 +27,18 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
 import { computed } from 'vue'
+import { useAuth } from '../composables/useAuth'
+import { logout as apiLogout } from '../api/auth'
 
 const router = useRouter()
+const { userInfo, isAdmin, clearUser } = useAuth()
+const username = computed(() => userInfo.value?.display_name || userInfo.value?.username || '用户')
 
-const username = computed(() => localStorage.getItem('username') || '用户')
-
-function handleLogout() {
-  localStorage.removeItem('token')
-  localStorage.removeItem('username')
+async function handleLogout() {
+  try { await apiLogout() } catch { /* */ }
+  clearUser()
   router.push('/login')
 }
 
-defineEmits<{
-  'toggle-sidebar': []
-}>()
+defineEmits<{ 'toggle-sidebar': [] }>()
 </script>
